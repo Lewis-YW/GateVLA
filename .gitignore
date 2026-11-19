@@ -1,0 +1,30 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.log
+outputs/
+wandb/
+.release_audit.json
+
+*.pre_integration
+
+# Local evaluation outputs
+/results/
+/cache/
+/logs/
+
+# Release audit and temporary files
+.release_audit.json
+*.pre_integration
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local runtime
+/GateVLA_runtime/
+.env
