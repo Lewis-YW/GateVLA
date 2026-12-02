@@ -85,7 +85,7 @@ Four-task manipulation demonstration on the Franka FR3 robot.
 
 ## Experimental Results
 
-The following are **complete tables cropped directly from the provided GateVLA manuscript PDF**—including all comparison methods, task-suite success rates, token counts, LLM FLOPs, end-to-end latency, and speedup. Numerical results have **not** been manually retyped or recomputed for the README.
+The following are **complete tables cropped directly from the provided GateVLA manuscript materials**—including all comparison methods, task-suite success rates, token counts, LLM FLOPs, end-to-end latency, and speedup. Numerical results have **not** been manually retyped or recomputed for the README.
 
 ### OpenVLA-OFT · LIBERO benchmark
 
@@ -110,6 +110,15 @@ The following are **complete tables cropped directly from the provided GateVLA m
 </p>
 <p align="center"><em>Table III (manuscript, p. 5). Generalization results using π0.5.</em></p>
 
+### Real-world manipulation · Franka FR3
+
+Real-world evaluation uses fine-tuned OpenVLA-OFT on NVIDIA Jetson Thor, with 40 trials per task for each method across four manipulation tasks.
+
+<p align="center">
+  <img src="assets/table_real_robot.webp" alt="Real-world results on Franka FR3 comparing dense OpenVLA-OFT and GateVLA at 75% pruning, including per-task success rates, average success rate, LLM TFLOPs, end-to-end latency and speedup" width="100%" />
+</p>
+<p align="center"><em>Real-world experimental results from the supplied manuscript table.</em></p>
+
 > **Manuscript vs. released code.** These screenshots reproduce the experimental results in the uploaded manuscript draft. This repository provides the **OpenVLA-OFT** integration, but the 12 trained AGTP scorer checkpoints have been **temporarily withdrawn** and are not included in the current branch. The **StarVLA-α** and **π0.5** implementations and weights are not included. The reported benchmark tables are separate from the integration smoke test below.
 
 ## Code and checkpoint availability
@@ -124,7 +133,8 @@ GateVLA/
 │   ├── multiview_selection.png
 │   ├── table1_openvla_oft.png
 │   ├── table2_starvla_alpha.png
-│   └── table3_pi05.png
+│   ├── table3_pi05.png
+│   └── table_real_robot.webp
 ├── train_gatevla.py
 ├── eval_gatevla.py
 ├── attention_gate.py
@@ -171,4 +181,4 @@ All **12** final scorer checkpoints passed strict loading and scorer-forward che
 
 ## Manuscript
 
-*GateVLA: Action-Guided Attention Gating for Efficient Multi-View Visual Token Selection.* The displayed figures and complete Tables I–III are extracted from the supplied manuscript draft and should be refreshed if the manuscript changes. The implementation builds on OpenVLA-OFT and LIBERO; see those projects for their dependencies, licenses and citation information.
+*GateVLA: Action-Guided Attention Gating for Efficient Multi-View Visual Token Selection.* The displayed figures and experimental tables are extracted from the supplied manuscript materials and should be refreshed if the manuscript changes. The implementation builds on OpenVLA-OFT and LIBERO; see those projects for their dependencies, licenses and citation information.
