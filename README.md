@@ -33,7 +33,7 @@ During training, SoftTopK produces continuous selection weights. These weights a
 
 ### Adaptive multi-view token allocation
 
-For the released OpenVLA-OFT setting, the two cameras provide **512 initial visual tokens** (256 front + 256 wrist). We provide checkpoints for **K = 64, 96, and 128** retained tokens, corresponding to **87.5%, 81.25%, and 75% pruning**. The global budget stays constant at each setting; GateVLA does **not** adjust the total budget from one control step to the next.
+For the OpenVLA-OFT setting, the two cameras provide **512 initial visual tokens** (256 front + 256 wrist). The experiments evaluate **K = 64, 96, and 128** retained tokens, corresponding to **87.5%, 81.25%, and 75% pruning**. The global budget stays constant at each setting; GateVLA does **not** adjust the total budget from one control step to the next.
 
 <p align="center">
   <img src="assets/multiview_selection.png" alt="Front/wrist multi-view token selection: original, GateVLA, FastVLA and VLA-Pruner in wrist-dominant and front-dominant examples" width="100%" />
@@ -110,9 +110,9 @@ The following are **complete tables cropped directly from the provided GateVLA m
 </p>
 <p align="center"><em>Table III (manuscript, p. 5). Generalization results using π0.5.</em></p>
 
-> **Manuscript vs. released code.** These screenshots reproduce the experimental results in the uploaded manuscript draft. This repository currently provides the **OpenVLA-OFT** integration and the corresponding 12 selected scorer checkpoints. The **StarVLA-α** and **π0.5** implementations and weights are not included. The reported benchmark tables are separate from the integration smoke test below.
+> **Manuscript vs. released code.** These screenshots reproduce the experimental results in the uploaded manuscript draft. This repository provides the **OpenVLA-OFT** integration, but the 12 trained AGTP scorer checkpoints have been **temporarily withdrawn** and are not included in the current branch. The **StarVLA-α** and **π0.5** implementations and weights are not included. The reported benchmark tables are separate from the integration smoke test below.
 
-## Checkpoints and code
+## Code and checkpoint availability
 
 ```text
 GateVLA/
@@ -134,25 +134,21 @@ GateVLA/
 │   ├── __init__.py
 │   ├── scorer.py
 │   └── scorer_train_utils.py
-└── checkpoints/
-    ├── k64/                 # spatial.pt, object.pt, goal.pt, long10.pt
-    ├── k96/                 # spatial.pt, object.pt, goal.pt, long10.pt
-    └── k128/                # spatial.pt, object.pt, goal.pt, long10.pt
 ```
 
-The released checkpoints contain only the lightweight AGTP scorer parameters. Full VLA backbone weights, LIBERO datasets, historical experiments, and intermediate checkpoints are not included.
+**Checkpoint availability:** The 12 final AGTP scorer weights (K64/K96/K128 × Spatial/Object/Goal/Long10) are **temporarily unavailable** in this repository. Model architecture, training/evaluation code, paper figures, videos, and reported benchmark results remain available. Full VLA backbone weights and LIBERO datasets are also not distributed here.
 
 ## Evaluation
 
 GateVLA is integrated with a **modified OpenVLA-OFT / Prismatic research environment**, including the LIBERO benchmark and suite-finetuned OpenVLA-OFT checkpoints. The repository is **not a standalone VLA policy**, and the packaged code has not been validated against an unmodified upstream OpenVLA-OFT installation.
 
-For example, evaluate the K128 Spatial scorer:
+For example, evaluate a K128 Spatial scorer **after obtaining a compatible checkpoint separately** (the checkpoint is not included in this repository):
 
 ```bash
 python3 eval_gatevla.py \
   --suite spatial \
   --global-k 128 \
-  --checkpoint checkpoints/k128/spatial.pt \
+  --checkpoint /path/to/agtp_k128_spatial.pt \
   --model-root /path/to/openvla-oft-models \
   --episodes-per-task 50 \
   --seed 1 \
@@ -171,7 +167,7 @@ The training entry point accepts suite, global budget, optimization steps, and m
 
 ### Integration verification
 
-All **12** released checkpoints passed strict loading and scorer-forward checks; global Hard Top-K selection was unit-tested for **K64/K96/K128**. The packaged K128 Spatial evaluator additionally completed a **10-episode LIBERO smoke test (10/10 successes, 130 policy queries, seed 42)**. This short test checks integration only and is **not** a substitute for the full LIBERO benchmark results shown above.
+All **12** final scorer checkpoints passed strict loading and scorer-forward checks before being temporarily withdrawn; global Hard Top-K selection was unit-tested for **K64/K96/K128**. The packaged K128 Spatial evaluator additionally completed a **10-episode LIBERO smoke test (10/10 successes, 130 policy queries, seed 42)**. This short test checks integration only and is **not** a substitute for the full LIBERO benchmark results shown above.
 
 ## Manuscript
 
