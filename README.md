@@ -40,6 +40,49 @@ For the released OpenVLA-OFT setting, the two cameras provide **512 initial visu
 </p>
 <p align="center"><em>Fig. 4. Multi-view token selection on the LIBERO-Spatial bowl-to-plate task. The left example is wrist-dominant (Front &lt; Wrist); the right is front-dominant (Front &gt; Wrist). Black regions denote pruned visual tokens. Figure cropped directly from the manuscript.</em></p>
 
+<!-- GATEVLA_VIDEO_DEMOS_START -->
+## Video Demonstrations
+
+### LIBERO Simulation
+
+The two simulation demos are shown side by side, using the original **M3 K64** and **M3 K128** video files. Each preview is animated; click it to open the full MP4.
+
+<table>
+  <tr>
+    <th align="center" width="50%">Simulation — K64 (M3)</th>
+    <th align="center" width="50%">Simulation — K128 (M3)</th>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="videos/m3_k64_task01_2x2_demo.mp4">
+        <img src="assets/demos/m3_k64_task01_2x2_demo_preview.gif" alt="LIBERO simulation M3 K64: front and wrist views with token pruning" width="100%" />
+      </a>
+    </td>
+    <td align="center" width="50%">
+      <a href="videos/m3_k128_task01_2x2_demo.mp4">
+        <img src="assets/demos/m3_k128_task01_2x2_demo_preview.gif" alt="LIBERO simulation M3 K128: front and wrist views with token pruning" width="100%" />
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center"><a href="videos/m3_k64_task01_2x2_demo.mp4">View original MP4 (K64)</a></td>
+    <td align="center"><a href="videos/m3_k128_task01_2x2_demo.mp4">View original MP4 (K128)</a></td>
+  </tr>
+</table>
+
+### Real-Robot Experiments
+
+Four-task real-world manipulation demonstration. The full-width animated preview links to the original MP4 video.
+
+<p align="center">
+  <a href="videos/four_tasks_demo_uniform.mp4">
+    <img src="assets/demos/four_tasks_demo_uniform_preview.gif" alt="Real-robot four-task demonstration" width="100%" />
+  </a>
+</p>
+<p align="center"><a href="videos/four_tasks_demo_uniform.mp4">View original real-robot MP4</a></p>
+
+<!-- GATEVLA_VIDEO_DEMOS_END -->
+
 ## Experimental Results
 
 The following are **complete tables cropped directly from the provided GateVLA manuscript PDF**—including all comparison methods, task-suite success rates, token counts, LLM FLOPs, end-to-end latency, and speedup. Numerical results have **not** been manually retyped or recomputed for the README.
