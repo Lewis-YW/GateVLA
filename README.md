@@ -45,12 +45,12 @@ For the OpenVLA-OFT setting, the two cameras provide **512 initial visual tokens
 
 ### LIBERO Simulation
 
-LIBERO manipulation demonstrations at two global visual-token budgets. Click an animated preview to view the full video.
+The two simulation demos are shown side by side. Each preview is animated; click it to open the full MP4.
 
 <table>
   <tr>
-    <th align="center" width="50%">K = 64 · 87.5% Pruning</th>
-    <th align="center" width="50%">K = 128 · 75% Pruning</th>
+    <th align="center" width="50%">Simulation — K64</th>
+    <th align="center" width="50%">Simulation — K128</th>
   </tr>
   <tr>
     <td align="center" width="50%">
@@ -65,8 +65,8 @@ LIBERO manipulation demonstrations at two global visual-token budgets. Click an 
     </td>
   </tr>
   <tr>
-    <td align="center"><a href="videos/libero_k64_task01_demo.mp4">Watch K64 Demo</a></td>
-    <td align="center"><a href="videos/libero_k128_task01_demo.mp4">Watch K128 Demo</a></td>
+    <td align="center"><a href="videos/libero_k64_task01_demo.mp4">View original MP4 (K64)</a></td>
+    <td align="center"><a href="videos/libero_k128_task01_demo.mp4">View original MP4 (K128)</a></td>
   </tr>
 </table>
 
