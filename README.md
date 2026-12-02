@@ -45,41 +45,41 @@ For the OpenVLA-OFT setting, the two cameras provide **512 initial visual tokens
 
 ### LIBERO Simulation
 
-The two simulation demos are shown side by side, using the original **M3 K64** and **M3 K128** video files. Each preview is animated; click it to open the full MP4.
+LIBERO manipulation demonstrations at two global visual-token budgets. Click an animated preview to view the full video.
 
 <table>
   <tr>
-    <th align="center" width="50%">Simulation — K64 (M3)</th>
-    <th align="center" width="50%">Simulation — K128 (M3)</th>
+    <th align="center" width="50%">K = 64 · 87.5% Pruning</th>
+    <th align="center" width="50%">K = 128 · 75% Pruning</th>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="videos/m3_k64_task01_2x2_demo.mp4">
-        <img src="assets/demos/m3_k64_task01_2x2_demo_preview.gif" alt="LIBERO simulation M3 K64: front and wrist views with token pruning" width="100%" />
+      <a href="videos/libero_k64_task01_demo.mp4">
+        <img src="assets/demos/libero_k64_task01_preview.gif" alt="LIBERO simulation K64: front and wrist views with token pruning" width="100%" />
       </a>
     </td>
     <td align="center" width="50%">
-      <a href="videos/m3_k128_task01_2x2_demo.mp4">
-        <img src="assets/demos/m3_k128_task01_2x2_demo_preview.gif" alt="LIBERO simulation M3 K128: front and wrist views with token pruning" width="100%" />
+      <a href="videos/libero_k128_task01_demo.mp4">
+        <img src="assets/demos/libero_k128_task01_preview.gif" alt="LIBERO simulation K128: front and wrist views with token pruning" width="100%" />
       </a>
     </td>
   </tr>
   <tr>
-    <td align="center"><a href="videos/m3_k64_task01_2x2_demo.mp4">View original MP4 (K64)</a></td>
-    <td align="center"><a href="videos/m3_k128_task01_2x2_demo.mp4">View original MP4 (K128)</a></td>
+    <td align="center"><a href="videos/libero_k64_task01_demo.mp4">Watch K64 Demo</a></td>
+    <td align="center"><a href="videos/libero_k128_task01_demo.mp4">Watch K128 Demo</a></td>
   </tr>
 </table>
 
 ### Real-Robot Experiments
 
-Four-task real-world manipulation demonstration. The full-width animated preview links to the original MP4 video.
+Four-task manipulation demonstration on the Franka FR3 robot.
 
 <p align="center">
-  <a href="videos/four_tasks_demo_uniform.mp4">
-    <img src="assets/demos/four_tasks_demo_uniform_preview.gif" alt="Real-robot four-task demonstration" width="100%" />
+  <a href="videos/franka_four_task_demo.mp4">
+    <img src="assets/demos/franka_four_task_preview.gif" alt="Real-robot four-task demonstration" width="100%" />
   </a>
 </p>
-<p align="center"><a href="videos/four_tasks_demo_uniform.mp4">View original real-robot MP4</a></p>
+<p align="center"><a href="videos/franka_four_task_demo.mp4">Watch Real-Robot Demo</a></p>
 
 <!-- GATEVLA_VIDEO_DEMOS_END -->
 
