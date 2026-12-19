@@ -1,5 +1,5 @@
 """Require the native M3 scorer; no guessed fallback architecture in F2."""
-from gatevla_modules.scorer import SpatialGlobalMLPScorer
+from infogainvla_modules.scorer import SpatialGlobalMLPScorer
 
 def scorer_origin():
     import inspect
@@ -7,7 +7,7 @@ def scorer_origin():
 
 
 def new_scorer(vision_dim=2176):
-    """Construct the original GateVLA scorer architecture."""
+    """Construct the original InfoGainVLA scorer architecture."""
     return SpatialGlobalMLPScorer(
         vision_dim=vision_dim,
         hidden_dim=256,

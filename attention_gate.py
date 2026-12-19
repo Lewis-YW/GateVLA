@@ -1,4 +1,4 @@
-"""GateVLA soft visual KEY logit gate for OpenVLA-OFT.
+"""InfoGainVLA soft visual KEY logit gate for OpenVLA-OFT.
 
 Only active inside the *student soft* policy forward. All weights and tokens
 remain unchanged. Calls already routed to torch.nn.functional SDPA receive an
@@ -47,7 +47,7 @@ def _combine_native_mask(native_mask, q, k, gate):
 
 def _explicit_causal_bias(q):
     length = q.shape[-2]
-    # GateVLA requires prefill with Q == K (no cache).
+    # InfoGainVLA requires prefill with Q == K (no cache).
     lower = torch.ones(length, length, dtype=torch.bool, device=q.device).tril()
     return torch.where(
         lower,
@@ -68,9 +68,9 @@ def attention_logit_gate(mask, *, expected_layers, eps=1e-6, visual_start=1):
     if F.scaled_dot_product_attention is None:
         raise RuntimeError("PyTorch SDPA is unavailable")
     if mask.ndim != 2 or mask.shape[1] != 512:
-        raise RuntimeError(f"Expected GateVLA mask [B,512], got {tuple(mask.shape)}")
+        raise RuntimeError(f"Expected InfoGainVLA mask [B,512], got {tuple(mask.shape)}")
     if not mask.requires_grad:
-        raise RuntimeError("GateVLA mask has no autograd connection to scorer")
+        raise RuntimeError("InfoGainVLA mask has no autograd connection to scorer")
     if not torch.isfinite(mask).all() or torch.any(mask < -1e-6) or torch.any(mask > 1.000001):
         raise RuntimeError("LapSum mask must be finite and within [0,1]")
     if not (0 < eps < 1e-2):
@@ -83,7 +83,7 @@ def attention_logit_gate(mask, *, expected_layers, eps=1e-6, visual_start=1):
     log_g = torch.log(mask.float().clamp(0.0, 1.0) + float(eps))
     original = F.scaled_dot_product_attention
     if getattr(original, "_f4_wrapped", False):
-        raise RuntimeError("Nested GateVLA attention gates are forbidden")
+        raise RuntimeError("Nested InfoGainVLA attention gates are forbidden")
 
     def wrapped(query, key, value, *args, **kwargs):
         if len(args) > 4:
@@ -99,10 +99,10 @@ def attention_logit_gate(mask, *, expected_layers, eps=1e-6, visual_start=1):
         if not isinstance(query, torch.Tensor) or not isinstance(key, torch.Tensor):
             raise RuntimeError("Unexpected SDPA query/key tensors")
         if query.ndim != 4 or key.ndim != 4:
-            raise RuntimeError(f"GateVLA expects 4D Q/K, got {tuple(query.shape)}, {tuple(key.shape)}")
+            raise RuntimeError(f"InfoGainVLA expects 4D Q/K, got {tuple(query.shape)}, {tuple(key.shape)}")
         b, qn, kn = query.shape[0], query.shape[-2], key.shape[-2]
         if b != log_g.shape[0] or qn != kn:
-            raise RuntimeError(f"GateVLA needs non-cached full-sequence prefill: Q={qn}, K={kn}, B={b}")
+            raise RuntimeError(f"InfoGainVLA needs non-cached full-sequence prefill: Q={qn}, K={kn}, B={b}")
         if visual_start + 512 > kn:
             raise RuntimeError(f"Sequence {kn} too short for visual keys [{visual_start}:{visual_start+512})")
         if audit.sequence_lengths and kn != audit.sequence_lengths[0]:
@@ -113,7 +113,7 @@ def attention_logit_gate(mask, *, expected_layers, eps=1e-6, visual_start=1):
             torch.zeros((b, visual_start), device=key.device, dtype=log_g.dtype),
             log_g,
             torch.zeros((b, kn-visual_start-512), device=key.device, dtype=log_g.dtype),
-        ), dim=-1)  # GateVLA FIX: DO NOT downcast log-gate to BF16
+        ), dim=-1)  # InfoGainVLA FIX: DO NOT downcast log-gate to BF16
         visual_bias = visual_bias[:, None, None, :]  # [B,1,1,K] broadcast across Q/H
         combined = _combine_native_mask(native, query, key, visual_bias)
         if causal:
@@ -121,7 +121,7 @@ def attention_logit_gate(mask, *, expected_layers, eps=1e-6, visual_start=1):
         # Fail closed on any accidental low-precision cast on the actual
         # attention mask passed to the SDPA math backend.
         if combined.dtype != torch.float32:
-            raise RuntimeError(f"GateVLA SDPA additive mask must be FP32, got {combined.dtype}")
+            raise RuntimeError(f"InfoGainVLA SDPA additive mask must be FP32, got {combined.dtype}")
         audit.final_mask_dtypes.append(combined.dtype)
         audit.qkv_dtypes.append((query.dtype, key.dtype, value.dtype))
 
@@ -138,7 +138,7 @@ def attention_logit_gate(mask, *, expected_layers, eps=1e-6, visual_start=1):
 
         audit.calls += 1
         audit.sequence_lengths.append(kn)
-        # Force the differentiable math kernel for GateVLA student soft branch.
+        # Force the differentiable math kernel for InfoGainVLA student soft branch.
         # Fused CUDA SDPA backward can fail on LSE strideH alignment.
         from torch.nn.attention import SDPBackend, sdpa_kernel
         with sdpa_kernel(backends=[SDPBackend.MATH]):
@@ -150,7 +150,7 @@ def attention_logit_gate(mask, *, expected_layers, eps=1e-6, visual_start=1):
         yield audit
         if audit.calls != expected_layers:
             raise RuntimeError(
-                f"GateVLA gate intercepted {audit.calls}/{expected_layers} decoder attentions. "
+                f"InfoGainVLA gate intercepted {audit.calls}/{expected_layers} decoder attentions. "
                 "Attention backend might be eager/FlashAttention2, or an attention layer was skipped. "
                 "Refusing an ungated student forward."
             )

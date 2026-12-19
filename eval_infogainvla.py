@@ -81,7 +81,7 @@ def save_summary(root,suite,ckpt,eps,seed,scorer_name, global_k):
                           policy_queries=sum(int(x['policy_queries']) for x in rows.values()),
                           front_kept_mean=round(float(np.mean([y for x in rows.values() for y in x['front_kept']])),4),
                           wrist_kept_mean=round(float(np.mean([y for x in rows.values() for y in x['wrist_kept']])),4)))
-    obj={'method':f'GateVLA Global K{global_k} (BF16, full policy)', 'suite':suite,'checkpoint':str(ckpt),
+    obj={'method':f'InfoGainVLA Global K{global_k} (BF16, full policy)', 'suite':suite,'checkpoint':str(ckpt),
          'seed':seed,'episodes_per_task':eps,'episodes':sum(t['episodes'] for t in tasks),
          'successes':sum(t['successes'] for t in tasks),
          'success_rate':sum(t['successes'] for t in tasks)/sum(t['episodes'] for t in tasks),

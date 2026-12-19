@@ -76,7 +76,7 @@ from gt_priority_grad import gt_first_gradient, accumulate_loss_gradients
 from attention_gate import attention_logit_gate
 from prismatic.models.projectors import ProprioProjector
 
-from gatevla_modules.scorer_train_utils import (
+from infogainvla_modules.scorer_train_utils import (
     get_vision_patch_embeddings,
     project_vision_patch_embeddings,
     predict_actions,
@@ -432,7 +432,7 @@ def save_checkpoint(
             "alpha_mid": args.alpha_mid,
             "alpha_end": args.alpha_end,
             "seed": args.seed,
-            "training_method": "GateVLA_FP32_SDPA_BIAS_GT_v1",
+            "training_method": "InfoGainVLA_FP32_SDPA_BIAS_GT_v1",
             "teacher_beta": args.teacher_beta,
             "teacher_grad_cap": args.teacher_grad_cap,
             "attention_gate_eps": args.attention_gate_eps,
@@ -536,10 +536,10 @@ def main():
     print(f"[MODEL OK] dtype={next(vla.parameters()).dtype}, 4bit=False, 8bit=False", flush=True)
     llm_layers = len(vla.language_model.model.layers)
     if llm_layers != int(vla.language_model.config.num_hidden_layers):
-        raise RuntimeError("GateVLA LLM layer count mismatch")
+        raise RuntimeError("InfoGainVLA LLM layer count mismatch")
     llm_backend = vla.language_model.config._attn_implementation
     if llm_backend != "sdpa":
-        raise RuntimeError(f"GateVLA requires SDPA; got attention backend {llm_backend}")
+        raise RuntimeError(f"InfoGainVLA requires SDPA; got attention backend {llm_backend}")
     print(f"[F3 BACKEND] SDPA; decoder layers={llm_layers}; visual key positions [1:513]",flush=True)
 
     vla.vision_backbone.set_num_images_in_input(2)
@@ -684,7 +684,7 @@ def main():
             "alpha_mid": args.alpha_mid,
             "alpha_end": args.alpha_end,
             "seed": args.seed,
-            "training_method": "GateVLA_FP32_SDPA_BIAS_GT_v1",
+            "training_method": "InfoGainVLA_FP32_SDPA_BIAS_GT_v1",
             "teacher_beta": args.teacher_beta,
             "teacher_grad_cap": args.teacher_grad_cap,
             "attention_gate_eps": args.attention_gate_eps,
@@ -692,7 +692,11 @@ def main():
             "dataset": DATASET_NAME,
         }
 
-        if state.get("config") != expected:
+        # Accept training states saved before the project rename.
+        resume_config = state.get("config")
+        if isinstance(resume_config, dict) and resume_config.get("training_method") == "GateVLA_FP32_SDPA_BIAS_GT_v1":
+            resume_config = dict(resume_config, training_method=expected["training_method"])
+        if resume_config != expected:
             raise RuntimeError("Resume config mismatch")
 
         scorer.load_state_dict(
@@ -740,8 +744,8 @@ def main():
     if not args.resume:
 
         manifest = {
-            "model": "GateVLA SpatialGlobalMLPScorer",
-            "method": "GateVLA_FP32_SDPA_BIAS_GT_v1",
+            "model": "InfoGainVLA SpatialGlobalMLPScorer",
+            "method": "InfoGainVLA_FP32_SDPA_BIAS_GT_v1",
             "precision_fixes": {"sdpa_additive_mask": "FP32", "gt_actions": "FP32"},
             "training_branch": "soft_logit_gate_only",
             "training_uses_ste": False,
@@ -778,14 +782,14 @@ def main():
         )
 
     print("=" * 60)
-    print("GateVLA FP32 PRECISION: PURE DIFFERENTIABLE SOFT KEY-ATTENTION GATE")
+    print("InfoGainVLA FP32 PRECISION: PURE DIFFERENTIABLE SOFT KEY-ATTENTION GATE")
     print("Original tokens:", TOTAL_TOKENS)
     print("Global K:", args.global_k)
     print("Dynamic Front + Wrist:", args.global_k)
     print("Steps:", args.steps)
     print("Gradient accumulation:", args.grad_accum)
     print("Gaussian: DISABLED")
-    print("GateVLA Soft gate: +log(m+eps) on visual KEYS in EVERY LLM layer")
+    print("InfoGainVLA Soft gate: +log(m+eps) on visual KEYS in EVERY LLM layer")
     print("F3 strict: NO Hard/STE training branch; Hard K64 is evaluation-only")
     print("=" * 60)
 
@@ -847,14 +851,14 @@ def main():
                     dtype=torch.bfloat16,
                 )
 
-                # GateVLA precision fix #2: keep expert GT FP32 end-to-end.
+                # InfoGainVLA precision fix #2: keep expert GT FP32 end-to-end.
                 # Going FP32 -> BF16 -> FP32 irreversibly rounds action labels.
                 gt_actions = batch["actions"].to(
                     device=DEVICE,
                     dtype=torch.float32,
                 )
                 if gt_actions.dtype != torch.float32:
-                    raise RuntimeError("GateVLA GT actions must remain FP32")
+                    raise RuntimeError("InfoGainVLA GT actions must remain FP32")
 
                 if pixels.ndim != 4 or pixels.shape[1] != 12:
                     raise RuntimeError(
@@ -950,12 +954,12 @@ def main():
                         vla, action_head, batch, 0, student_projected
                     )
                 if gate_audit.calls != llm_layers:
-                    raise RuntimeError("GateVLA missing gated LLM attention layer")
+                    raise RuntimeError("InfoGainVLA missing gated LLM attention layer")
                 if len(gate_audit.final_mask_dtypes) != llm_layers or any(
                     dt != torch.float32 for dt in gate_audit.final_mask_dtypes
                 ):
                     raise RuntimeError(
-                        "GateVLA FP32 gate contract violated: final SDPA additive bias was downcast"
+                        "InfoGainVLA FP32 gate contract violated: final SDPA additive bias was downcast"
                     )
 
                 # =============================================

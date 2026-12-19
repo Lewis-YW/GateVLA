@@ -26,7 +26,7 @@ __pycache__/
 .pytest_cache/
 
 # Local runtime
-/GateVLA_runtime/
+/InfoGainVLA_runtime/
 .env
 
 # Trained scorer weights are not distributed

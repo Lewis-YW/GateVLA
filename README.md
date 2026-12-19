@@ -1,15 +1,15 @@
-# GateVLA
+# InfoGainVLA
 
 **Action-Guided Attention Gating for Efficient Multi-View Visual Token Selection**
 
-GateVLA is a lightweight, action-guided approach to visual token selection in vision-language-action (VLA) models. It trains an **Action-Guided Token Prioritizer (AGTP)** while keeping the pretrained VLA backbone frozen, and uses attention-logit gating to connect token selection with downstream action supervision.
+InfoGainVLA is a lightweight, action-guided approach to visual token selection in vision-language-action (VLA) models. It trains an **Action-Guided Token Prioritizer (AGTP)** while keeping the pretrained VLA backbone frozen, and uses attention-logit gating to connect token selection with downstream action supervision.
 
-At inference, GateVLA performs **global Hard Top-K selection** over front and wrist observations: the total visual-token budget remains **fixed**, while the allocation between camera views adapts to their action relevance.
+At inference, InfoGainVLA performs **global Hard Top-K selection** over front and wrist observations: the total visual-token budget remains **fixed**, while the allocation between camera views adapts to their action relevance.
 
 <p align="center">
-  <img src="assets/gatevla_overview.png" alt="GateVLA framework: inference and action-guided AGTP training" width="100%" />
+  <img src="assets/infogainvla_overview.png" alt="InfoGainVLA framework: inference and action-guided AGTP training" width="100%" />
 </p>
-<p align="center"><em>Fig. 1. Overview of GateVLA: multi-view inference and AGTP training.</em></p>
+<p align="center"><em>Fig. 1. Overview of InfoGainVLA: multi-view inference and AGTP training.</em></p>
 
 ## Method
 
@@ -33,14 +33,14 @@ During training, SoftTopK produces continuous selection weights. These weights a
 
 ### Adaptive multi-view token allocation
 
-For the OpenVLA-OFT setting, the two cameras provide **512 initial visual tokens** (256 front + 256 wrist). The experiments evaluate **K = 64, 96, and 128** retained tokens, corresponding to **87.5%, 81.25%, and 75% pruning**. The global budget stays constant at each setting; GateVLA does **not** adjust the total budget from one control step to the next.
+For the OpenVLA-OFT setting, the two cameras provide **512 initial visual tokens** (256 front + 256 wrist). The experiments evaluate **K = 64, 96, and 128** retained tokens, corresponding to **87.5%, 81.25%, and 75% pruning**. The global budget stays constant at each setting; InfoGainVLA does **not** adjust the total budget from one control step to the next.
 
 <p align="center">
-  <img src="assets/multiview_selection.png" alt="Front/wrist multi-view token selection: original, GateVLA, FastVLA and VLA-Pruner in wrist-dominant and front-dominant examples" width="100%" />
+  <img src="assets/multiview_selection.png" alt="Front/wrist multi-view token selection: original, InfoGainVLA, FastVLA and VLA-Pruner in wrist-dominant and front-dominant examples" width="100%" />
 </p>
 <p align="center"><em>Fig. 4. Multi-view token selection on the LIBERO-Spatial bowl-to-plate task. The left example is wrist-dominant (Front &lt; Wrist); the right is front-dominant (Front &gt; Wrist). Black regions denote pruned visual tokens. Figure cropped directly from the manuscript.</em></p>
 
-<!-- GATEVLA_VIDEO_DEMOS_START -->
+<!-- INFOGAINVLA_VIDEO_DEMOS_START -->
 ## Video Demonstrations
 
 ### LIBERO Simulation
@@ -81,16 +81,16 @@ Four-task manipulation demonstration on the Franka FR3 robot.
 </p>
 <p align="center"><a href="videos/franka_four_task_demo.mp4">Watch Real-Robot Demo</a></p>
 
-<!-- GATEVLA_VIDEO_DEMOS_END -->
+<!-- INFOGAINVLA_VIDEO_DEMOS_END -->
 
 ## Experimental Results
 
-The following are **complete tables cropped directly from the provided GateVLA manuscript materials**—including all comparison methods, task-suite success rates, token counts, LLM FLOPs, end-to-end latency, and speedup. Numerical results have **not** been manually retyped or recomputed for the README.
+The following are **complete tables cropped directly from the provided InfoGainVLA manuscript materials**—including all comparison methods, task-suite success rates, token counts, LLM FLOPs, end-to-end latency, and speedup. Numerical results have **not** been manually retyped or recomputed for the README.
 
 ### OpenVLA-OFT · LIBERO benchmark
 
 <p align="center">
-  <img src="assets/table1_openvla_oft.png" alt="Paper Table I: complete OpenVLA-OFT LIBERO results comparing dense baseline, all pruning methods, and GateVLA K128, K96, K64" width="100%" />
+  <img src="assets/table1_openvla_oft.png" alt="Paper Table I: complete OpenVLA-OFT LIBERO results comparing dense baseline, all pruning methods, and InfoGainVLA K128, K96, K64" width="100%" />
 </p>
 <p align="center"><em>Table I (manuscript, p. 4). Comparison of visual-token pruning methods on LIBERO using OpenVLA-OFT; evaluated on RTX 5090.</em></p>
 
@@ -115,7 +115,7 @@ The following are **complete tables cropped directly from the provided GateVLA m
 Real-world evaluation uses fine-tuned OpenVLA-OFT on NVIDIA Jetson Thor, with 40 trials per task for each method across four manipulation tasks.
 
 <p align="center">
-  <img src="assets/table_real_robot.webp" alt="Real-world results on Franka FR3 comparing dense OpenVLA-OFT and GateVLA at 75% pruning, including per-task success rates, average success rate, LLM TFLOPs, end-to-end latency and speedup" width="100%" />
+  <img src="assets/table_real_robot.webp" alt="Real-world results on Franka FR3 comparing dense OpenVLA-OFT and InfoGainVLA at 75% pruning, including per-task success rates, average success rate, LLM TFLOPs, end-to-end latency and speedup" width="100%" />
 </p>
 <p align="center"><em>Real-world experimental results from the supplied manuscript table.</em></p>
 
@@ -124,10 +124,10 @@ Real-world evaluation uses fine-tuned OpenVLA-OFT on NVIDIA Jetson Thor, with 40
 ## Code and checkpoint availability
 
 ```text
-GateVLA/
+InfoGainVLA/
 ├── README.md
 ├── assets/
-│   ├── gatevla_overview.png
+│   ├── infogainvla_overview.png
 │   ├── agtp_architecture.png
 │   ├── attention_gating.png
 │   ├── multiview_selection.png
@@ -135,12 +135,12 @@ GateVLA/
 │   ├── table2_starvla_alpha.png
 │   ├── table3_pi05.png
 │   └── table_real_robot.webp
-├── train_gatevla.py
-├── eval_gatevla.py
+├── train_infogainvla.py
+├── eval_infogainvla.py
 ├── attention_gate.py
 ├── scorer_runtime.py
 ├── gt_priority_grad.py
-├── gatevla_modules/
+├── infogainvla_modules/
 │   ├── __init__.py
 │   ├── scorer.py
 │   └── scorer_train_utils.py
@@ -150,12 +150,12 @@ GateVLA/
 
 ## Evaluation
 
-GateVLA is integrated with a **modified OpenVLA-OFT / Prismatic research environment**, including the LIBERO benchmark and suite-finetuned OpenVLA-OFT checkpoints. The repository is **not a standalone VLA policy**, and the packaged code has not been validated against an unmodified upstream OpenVLA-OFT installation.
+InfoGainVLA is integrated with a **modified OpenVLA-OFT / Prismatic research environment**, including the LIBERO benchmark and suite-finetuned OpenVLA-OFT checkpoints. The repository is **not a standalone VLA policy**, and the packaged code has not been validated against an unmodified upstream OpenVLA-OFT installation.
 
 For example, evaluate a K128 Spatial scorer **after obtaining a compatible checkpoint separately** (the checkpoint is not included in this repository):
 
 ```bash
-python3 eval_gatevla.py \
+python3 eval_infogainvla.py \
   --suite spatial \
   --global-k 128 \
   --checkpoint /path/to/agtp_k128_spatial.pt \
@@ -170,7 +170,7 @@ The model root should contain the suite-specific model `openvla-7b-oft-finetuned
 ### Training
 
 ```bash
-python3 train_gatevla.py --help
+python3 train_infogainvla.py --help
 ```
 
 The training entry point accepts suite, global budget, optimization steps, and model/data paths. Different released checkpoints may follow different training schedules. **The packaged training entry point passed syntax and CLI checks but has not undergone a complete post-packaging training reproduction.**
@@ -181,4 +181,4 @@ All **12** final scorer checkpoints passed strict loading and scorer-forward che
 
 ## Manuscript
 
-*GateVLA: Action-Guided Attention Gating for Efficient Multi-View Visual Token Selection.* The displayed figures and experimental tables are extracted from the supplied manuscript materials and should be refreshed if the manuscript changes. The implementation builds on OpenVLA-OFT and LIBERO; see those projects for their dependencies, licenses and citation information.
+*InfoGainVLA: Action-Guided Attention Gating for Efficient Multi-View Visual Token Selection.* The displayed figures and experimental tables are extracted from the supplied manuscript materials and should be refreshed if the manuscript changes. The implementation builds on OpenVLA-OFT and LIBERO; see those projects for their dependencies, licenses and citation information.
